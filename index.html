@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La Tiendita del Fracc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15130f);--ink:light-dark(#17140f,#f3efe6);--sub:light-dark(#5f5a50,#b9b2a4);--line:light-dark(#e6e1d6,#34302a);--card:light-dark(#faf8f3,#1e1b16);--sun:#ffd23f;--red:#e5452b;--ok:#1d7a46}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em}h1{font-size:clamp(28px,6vw,46px);font-weight:800}h2{font-size:24px;font-weight:800}h3{font-size:18px}
+a{color:inherit}button,input,select,textarea{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}button.red{background:var(--red);border-color:var(--red);color:#fff}button.sm{min-height:36px;padding:0 10px;font-size:14px}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--sub);margin:8px 0 4px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.muted{color:var(--sub);font-size:14px}.r{text-align:right}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sun);color:#17140f}
+header .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:14px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:22px}
+header button{background:#17140f;color:var(--sun);border-color:#17140f}
+nav{position:sticky;top:0;z-index:5;background:#17140f}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#f3efe6;text-decoration:none;padding:12px 14px;white-space:nowrap;font-weight:600;border-bottom:3px solid transparent}
+nav a.on{border-color:var(--sun);color:var(--sun)}
+.pill{display:inline-block;background:var(--red);color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:4px}
+</style>
+<header><div class="wrap">
+  <div class="brand" id="brand">La Tiendita del Fracc</div>
+  <div class="row"><span id="who" class="muted" style="color:#17140f"></span><button id="btnLogin">Entrar</button><button id="btnSalir" class="hide">Salir</button></div>
+</div></header>
+<nav><div class="wrap" id="nav">
+  <a href="#catalogo" data-v="catalogo">Catálogo</a>
+  <a href="#link" data-v="link">Pedir por link</a>
+  <a href="#carrito" data-v="carrito">Carrito<span id="nCart" class="pill hide"></span></a>
+  <a href="#pedidos" data-v="pedidos">Mis pedidos</a>
+  <a href="#perfil" data-v="perfil">Mis datos</a>
+  <a href="#admin" data-v="admin" class="hide" id="navAdmin">Administrar</a>
+</div></nav>
+
+<style>
+.hero{background:var(--sun);color:#17140f;padding:8px 0 28px}
+.hero p{max-width:62ch;margin:.2em 0 1em}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.steps div{background:#17140f;color:#f3efe6;border-radius:14px;padding:12px 14px;font-size:15px}
+.steps b{color:var(--sun);display:block;font-size:18px}
+.stores{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;color:#fff}
+</style>
+<section class="hero" id="hero"><div class="wrap">
+  <h1>Tu súper de Walmart, Sam's y Costco, entregado en tu edificio</h1>
+  <p>Arma tu carrito con los precios de cada tienda, comparamos dónde te sale más barato (incluyendo el envío), pagas y yo hago el pedido. Cuando llegues a casa te lo entrego en persona.</p>
+  <div class="steps">
+    <div><b>1. Elige</b>Del catálogo o pega el link del producto de la tienda.</div>
+    <div><b>2. Compara</b>El carrito busca la combinación más barata con envío.</div>
+    <div><b>3. Paga</b>Transferencia o efectivo; precio de tienda + envío + comisión.</div>
+    <div><b>4. Recibe</b>Llega a mi depto y te lo llevo cuando estés.</div>
+  </div>
+  <div class="stores" id="storeTags"></div>
+</div></section>
+
+<style>
+main{padding:22px 0 60px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.bar input{flex:1 1 220px}.bar select{flex:0 1 200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.card img{width:100%;height:140px;object-fit:contain;background:#fff;border-radius:10px}
+.offer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px;border-radius:10px;border:1.5px solid var(--line)}
+.offer.best{border-color:var(--ok);background:light-dark(#eaf6ef,#13281c)}
+.dot{width:12px;height:12px;border-radius:50%}
+.price{font-weight:800;font-size:18px}
+.badge{font-size:12px;font-weight:700;color:var(--ok)}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--sub)}
+</style>
+<main class="wrap">
+<section id="v-catalogo">
+  <div class="bar"><input id="q" placeholder="Buscar producto o marca"><select id="cat"><option value="">Todas las categorías</option></select></div>
+  <div id="catGrid" class="grid"></div>
+</section>
+
+<section id="v-link" class="hide">
+  <h2>Pedir por link</h2>
+  <p class="muted">Abre la tienda, busca tu producto, copia el link y su precio, y pégalos aquí. Antes de cobrarte reviso que el precio coincida.</p>
+  <form id="fLink" class="card" style="max-width:640px">
+    <label for="lTienda">Tienda</label><select id="lTienda"></select>
+    <label for="lUrl">Link del producto</label><input id="lUrl" type="url" required placeholder="https://...">
+    <label for="lNombre">Nombre del producto</label><input id="lNombre" required maxlength="200">
+    <div class="row"><div class="grow"><label for="lPrecio">Precio en la tienda ($)</label><input id="lPrecio" type="number" step="0.01" min="0" required></div>
+    <div style="width:120px"><label for="lCant">Cantidad</label><input id="lCant" type="number" min="1" max="99" value="1" required></div></div>
+    <div class="row" style="margin-top:10px"><button>Agregar al carrito</button><a id="lAbrir" class="muted" target="_blank" rel="noopener">Abrir tienda</a></div>
+  </form>
+</section>
+
+<style>
+.cartgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.cartgrid{grid-template-columns:minmax(0,1fr)}}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:6px}.qty button{min-height:36px;width:36px;padding:0}
+.sum div{display:flex;justify-content:space-between;padding:4px 0}.sum .tot{font-size:22px;font-weight:800;border-top:2px solid var(--ink);margin-top:6px;padding-top:8px}
+.cmp{display:grid;gap:6px;margin:8px 0}.cmp .b{height:10px;border-radius:5px;background:var(--line)}.cmp .b i{display:block;height:100%;border-radius:5px;background:var(--ink)}
+.cmp .w i{background:var(--ok)}
+.store-h{display:flex;align-items:center;gap:8px;margin-top:14px;font-weight:800}
+</style>
+<section id="v-carrito" class="hide">
+  <h2>Tu carrito</h2>
+  <div id="cartBody"></div>
+</section>
+
+<section id="v-pedidos" class="hide">
+  <h2>Mis pedidos</h2>
+  <div id="pedBody"></div>
+</section>
+
+<section id="v-perfil" class="hide">
+  <h2>Mis datos de entrega</h2>
+  <form id="fPerfil" class="card" style="max-width:520px">
+    <label for="pNombre">Nombre</label><input id="pNombre" required>
+    <div class="row"><div class="grow"><label for="pEdif">Edificio / torre</label><input id="pEdif" required></div><div class="grow"><label for="pDepto">Departamento</label><input id="pDepto" required></div></div>
+    <label for="pTel">Teléfono (WhatsApp)</label><input id="pTel" type="tel" required>
+    <div style="margin-top:10px"><button>Guardar</button> <span id="pMsg" class="muted"></span></div>
+  </form>
+</section>
+
+<style>
+.tabs2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tabs2 button.on{background:var(--sun);color:#17140f;border-color:var(--sun)}
+.ped{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;background:var(--card)}
+.est{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;background:var(--line)}
+.est.pagado,.est.comprado{background:#dbeafe;color:#1e3a8a}.est.recibido{background:var(--sun);color:#17140f}.est.entregado{background:#d1fae5;color:#065f46}.est.cancelado{background:#fee2e2;color:#991b1b}.est.por_validar{background:#ffedd5;color:#9a3412}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+.ofrow{display:grid;grid-template-columns:110px minmax(0,1.4fr) 80px 100px minmax(0,1.6fr) 70px;gap:6px;align-items:center;margin-bottom:6px}
+@media(max-width:700px){.ofrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ofrow b{grid-column:1/-1}}
+</style>
+<section id="v-admin" class="hide">
+  <h2>Administrar</h2>
+  <div class="tabs2" id="admTabs">
+    <button class="sm alt on" data-a="apedidos">Pedidos</button>
+    <button class="sm alt" data-a="alista">Lista de compra</button>
+    <button class="sm alt" data-a="aprod">Productos y precios</button>
+    <button class="sm alt" data-a="atiendas">Tiendas y envíos</button>
+    <button class="sm alt" data-a="aajustes">Comisión y pago</button>
+  </div>
+  <div id="apedidos"></div>
+  <div id="alista" class="hide"></div>
+  <div id="aprod" class="hide"></div>
+  <div id="atiendas" class="hide"></div>
+  <div id="aajustes" class="hide"></div>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog .in{padding:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#17140f;color:#f3efe6;padding:10px 16px;border-radius:12px;z-index:50;max-width:92vw}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--sub);font-size:14px}
+</style>
+<dialog id="dAuth"><form class="in" id="fAuth">
+  <h2 id="aTit">Entrar</h2>
+  <label for="aEmail">Correo</label><input id="aEmail" type="email" required autocomplete="email">
+  <label for="aPass">Contraseña</label><input id="aPass" type="password" required minlength="6" autocomplete="current-password">
+  <div id="aReg" class="hide">
+    <label for="aNombre">Nombre</label><input id="aNombre">
+    <div class="row"><div class="grow"><label for="aEdif">Edificio / torre</label><input id="aEdif"></div><div class="grow"><label for="aDepto">Depto</label><input id="aDepto"></div></div>
+    <label for="aTel">Teléfono (WhatsApp)</label><input id="aTel" type="tel">
+  </div>
+  <p id="aMsg" class="muted"></p>
+  <div class="row"><button id="aGo">Entrar</button><button type="button" class="alt" id="aSwitch">Crear cuenta</button><button type="button" class="alt" id="aClose">Cerrar</button></div>
+</form></dialog>
+
+<dialog id="dProd"><form class="in" id="fProd" style="width:100%">
+  <h2 id="prTit">Producto</h2>
+  <label for="prNombre">Nombre genérico</label><input id="prNombre" required placeholder="Leche entera">
+  <div class="row"><div class="grow"><label for="prMarca">Marca</label><input id="prMarca" placeholder="Lala"></div><div class="grow"><label for="prCat">Categoría</label><input id="prCat" list="cats" required value="Despensa"></div></div>
+  <div class="row"><div class="grow"><label for="prUnidad">Unidad para comparar</label><input id="prUnidad" required value="litro" placeholder="litro, kg, pieza, rollo"></div><div class="grow"><label for="prImg">Imagen (link, opcional)</label><input id="prImg" type="url"></div></div>
+  <datalist id="cats"></datalist>
+  <h3 style="margin-top:14px">Precio en cada tienda</h3>
+  <p class="muted">Deja el precio vacío si la tienda no lo vende. «Unidades» = cuántas unidades de comparación trae (ej. paquete 12 × 1 L = 12).</p>
+  <div id="prOffers"></div>
+  <label><input type="checkbox" id="prActivo" style="width:auto;min-height:0"> Visible en el catálogo</label>
+  <div class="row" style="margin-top:12px"><button>Guardar</button><button type="button" class="alt" id="prClose">Cancelar</button><button type="button" class="red hide" id="prDel">Eliminar</button></div>
+</form></dialog>
+
+<footer><div class="wrap">Los precios son los publicados por cada tienda y se confirman antes de cobrar. Servicio independiente entre vecinos; no afiliado a Walmart, Sam's Club ni Costco.</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SB_URL='https://hiowvrhqqeqlpbgnmqlt.supabase.co';
+const SB_KEY='sb_publishable_Tc0kEKnOSD120YsmZlK7Ww_-5WX4oOm';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mx=n=>'$'+Number(n||0).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)};
+const EST={por_validar:'Por validar precio',pendiente_pago:'Pendiente de pago',pagado:'Pagado',comprado:'Pedido a la tienda',recibido:'Ya llegó, listo para entregar',entregado:'Entregado',cancelado:'Cancelado'};
+
+let S={user:null,perfil:null,tiendas:[],productos:[],precios:[],ajustes:{comision_fija:0,comision_pct:0},cart:[]};
+try{S.cart=JSON.parse(localStorage.getItem('tiendita_cart')||'[]')}catch(e){S.cart=[]}
+const saveCart=()=>{try{localStorage.setItem('tiendita_cart',JSON.stringify(S.cart))}catch(e){};const n=S.cart.reduce((a,l)=>a+l.qty,0);$('#nCart').textContent=n;$('#nCart').classList.toggle('hide',!n)};
+const T=id=>S.tiendas.find(t=>t.id===id)||{nombre:id,color:'#777',envio_costo:0};
+const P=id=>S.productos.find(p=>p.id===id);
+const offersOf=pid=>S.precios.filter(o=>o.producto_id===pid&&o.disponible&&T(o.tienda_id).activa!==false);
+const O=id=>S.precios.find(o=>o.id===id);
+
+/* ---------- datos ---------- */
+async function loadCatalog(){
+  const [t,p,o,a]=await Promise.all([
+    sb.from('tiendas').select('*').order('orden'),
+    sb.from('productos').select('*').order('nombre'),
+    sb.from('precios').select('*'),
+    sb.from('ajustes').select('*').eq('id',1).single()]);
+  S.tiendas=t.data||[];S.productos=p.data||[];S.precios=o.data||[];if(a.data)S.ajustes=a.data;
+  $('#brand').textContent=S.ajustes.nombre_tienda||'La Tiendita';document.title=S.ajustes.nombre_tienda||document.title;
+  $('#storeTags').innerHTML=S.tiendas.filter(t=>t.activa).map(t=>`<span class="tag" style="background:${esc(t.color)}">${esc(t.nombre)}</span>`).join('');
+  $('#lTienda').innerHTML=S.tiendas.filter(t=>t.activa).map(t=>`<option value="${esc(t.id)}">${esc(t.nombre)}</option>`).join('');
+  updLinkOpen();
+  const cats=[...new Set(S.productos.filter(p=>p.activo).map(p=>p.categoria))].sort();
+  $('#cat').innerHTML='<option value="">Todas las categorías</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');
+  $('#cats').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
+  S.cart=S.cart.filter(l=>l.link||O(l.oid));saveCart();
+  renderCatalog();
+}
+
+/* ---------- catálogo ---------- */
+function renderCatalog(){
+  const q=$('#q').value.trim().toLowerCase(),c=$('#cat').value;
+  const list=S.productos.filter(p=>p.activo&&(!c||p.categoria===c)&&(!q||(p.nombre+' '+(p.marca||'')).toLowerCase().includes(q)));
+  if(!S.productos.length){$('#catGrid').innerHTML=`<div class="empty">Todavía no hay productos en el catálogo.<br>Mientras tanto puedes <a href="#link">pedir cualquier producto por link</a>.</div>`;return}
+  $('#catGrid').innerHTML=list.map(p=>{
+    const offs=offersOf(p.id).map(o=>({...o,pu:o.precio/o.unidades})).sort((a,b)=>a.pu-b.pu);
+    const best=offs[0];
+    return `<div class="card">
+      ${safeUrl(p.imagen_url)?`<img src="${esc(p.imagen_url)}" alt="" loading="lazy">`:''}
+      <div><h3>${esc(p.nombre)}</h3><div class="muted">${esc(p.marca||'')} · ${esc(p.categoria)}</div></div>
+      ${offs.map(o=>`<div class="offer ${o===best&&offs.length>1?'best':''}">
+        <span class="dot" style="background:${esc(T(o.tienda_id).color)}"></span>
+        <div><b>${esc(T(o.tienda_id).nombre)}</b><div class="muted">${esc(o.presentacion)} · ${mx(o.pu)}/${esc(p.unidad_base)}</div>
+        ${o===best&&offs.length>1?'<div class="badge">Mejor precio por '+esc(p.unidad_base)+'</div>':''}
+        ${safeUrl(o.url)?`<a class="muted" href="${esc(o.url)}" target="_blank" rel="noopener">Ver en tienda</a>`:''}</div>
+        <div class="r"><div class="price">${mx(o.precio)}</div><button class="sm" data-add="${o.id}">Agregar</button></div>
+      </div>`).join('')||'<div class="muted">Sin precio disponible por ahora.</div>'}
+      <div class="muted">Actualizado: ${offs.length?new Date(Math.max(...offs.map(o=>+new Date(o.actualizado_en)))).toLocaleDateString('es-MX'):'—'}</div>
+    </div>`}).join('')||'<div class="empty">Sin resultados.</div>';
+}
+$('#q').addEventListener('input',renderCatalog);$('#cat').addEventListener('change',renderCatalog);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-add]');if(!b)return;
+  const oid=+b.dataset.add,l=S.cart.find(x=>x.oid===oid);
+  if(l)l.qty=Math.min(99,l.qty+1);else S.cart.push({oid,qty:1});
+  saveCart();toast('Agregado al carrito');
+});
+
+/* ---------- por link ---------- */
+const updLinkOpen=()=>{const t=T($('#lTienda').value);$('#lAbrir').href=safeUrl(t.sitio_url)||'#';$('#lAbrir').textContent='Abrir '+(t.nombre||'tienda')};
+$('#lTienda').addEventListener('change',updLinkOpen);
+$('#fLink').addEventListener('submit',e=>{e.preventDefault();
+  S.cart.push({link:true,tienda_id:$('#lTienda').value,url:$('#lUrl').value.trim(),nombre:$('#lNombre').value.trim(),precio:+$('#lPrecio').value,qty:+$('#lCant').value||1});
+  saveCart();e.target.reset();updLinkOpen();toast('Agregado. Revisaré el precio antes de cobrarte.');});
+
+/* ---------- cálculo de costos ---------- */
+function envio(tid,sub,pzs){const t=T(tid);if(t.envio_gratis_desde!=null&&sub>=+t.envio_gratis_desde)return 0;return t.envio_por_articulo?+t.envio_costo*pzs:+t.envio_costo}
+function costear(lines){ // lines: {tienda_id,precio,qty}
+  const by={};for(const l of lines){(by[l.tienda_id]??={sub:0,pzs:0});by[l.tienda_id].sub+=l.precio*l.qty;by[l.tienda_id].pzs+=l.qty}
+  let sub=0,env=0;const det=[];for(const [tid,v] of Object.entries(by)){const e=envio(tid,v.sub,v.pzs);sub+=v.sub;env+=e;det.push({tid,sub:v.sub,env:e})}
+  const com=sub>0?Math.round((+S.ajustes.comision_fija+sub*+S.ajustes.comision_pct/100)*100)/100:0;
+  return {sub,env,com,total:sub+env+com,det};
+}
+const asLines=cart=>cart.map(l=>l.link?{tienda_id:l.tienda_id,precio:l.precio,qty:l.qty}:{tienda_id:O(l.oid).tienda_id,precio:+O(l.oid).precio,qty:l.qty});
+// mueve un renglón a otra oferta del mismo producto conservando la cantidad equivalente
+function moveTo(l,o){const cur=O(l.oid);const need=l.qty*cur.unidades;return {oid:o.id,qty:Math.max(1,Math.ceil(need/o.unidades-1e-9)),need}}
+function estrategias(){
+  const fixed=S.cart.filter(l=>l.link),cat=S.cart.filter(l=>!l.link);
+  if(!cat.length)return [];
+  const base=cat.map(l=>({l,need:l.qty*O(l.oid).unidades,opts:offersOf(O(l.oid).producto_id)}));
+  const pick=(fn)=>base.map(b=>{const o=fn(b)||O(b.l.oid);return {oid:o.id,qty:Math.max(1,Math.ceil(b.need/o.unidades-1e-9))}});
+  const tot=c=>costear(asLines([...fixed,...c])).total;
+  const out=[{k:'Tu selección actual',cart:cat.map(l=>({...l}))}];
+  out.push({k:'Lo más barato por producto',cart:pick(b=>b.opts.slice().sort((x,y)=>Math.ceil(b.need/x.unidades-1e-9)*x.precio-Math.ceil(b.need/y.unidades-1e-9)*y.precio)[0])});
+  for(const t of S.tiendas.filter(t=>t.activa)){
+    if(!base.some(b=>b.opts.some(o=>o.tienda_id===t.id)))continue;
+    const c=pick(b=>b.opts.filter(o=>o.tienda_id===t.id).sort((x,y)=>x.precio/x.unidades-y.precio/y.unidades)[0]);
+    out.push({k:'Todo en '+t.nombre+(base.every(b=>b.opts.some(o=>o.tienda_id===t.id))?'':' (lo que tenga)'),cart:c});
+  }
+  // mejora local: probar cada producto en cada tienda con lo demás fijo
+  let best=out.reduce((a,b)=>tot(a.cart)<=tot(b.cart)?a:b).cart.map(x=>({...x}));
+  for(let pass=0;pass<3;pass++)base.forEach((b,i)=>{for(const o of b.opts){const c=best.slice();c[i]={oid:o.id,qty:Math.max(1,Math.ceil(b.need/o.unidades-1e-9))};if(tot(c)<tot(best)-0.005)best=c}});
+  out.push({k:'Mejor combinación (con envío)',cart:best,win:true});
+  return out.map(s=>({...s,c:costear(asLines([...fixed,...s.cart]))}));
+}
+
+/* ---------- carrito ---------- */
+function renderCart(){
+  const el=$('#cartBody');
+  if(!S.cart.length){el.innerHTML='<div class="empty">Tu carrito está vacío. <a href="#catalogo">Ver catálogo</a> o <a href="#link">pedir por link</a>.</div>';return}
+  const c=costear(asLines(S.cart));
+  const groups={};S.cart.forEach((l,i)=>{const tid=l.link?l.tienda_id:O(l.oid).tienda_id;(groups[tid]??=[]).push(i)});
+  const est=estrategias(),cur=est[0],win=est.find(s=>s.win);
+  const saving=cur&&win?cur.c.total-win.c.total:0;
+  const maxT=Math.max(...est.map(s=>s.c.total),1);
+  const dedup=[];for(const s of est){if(!dedup.some(d=>d.k===s.k))dedup.push(s)}
+  el.innerHTML=`<div class="cartgrid"><div>
+    ${Object.entries(groups).map(([tid,idx])=>{const t=T(tid),d=c.det.find(x=>x.tid===tid);
+      const falta=t.envio_gratis_desde!=null&&d.sub<t.envio_gratis_desde?+t.envio_gratis_desde-d.sub:0;
+      return `<div class="store-h"><span class="dot" style="background:${esc(t.color)}"></span>${esc(t.nombre)}</div>
+      ${idx.map(i=>{const l=S.cart[i];const o=l.link?null:O(l.oid);const p=o?P(o.producto_id):null;const pr=l.link?l.precio:+o.precio;
+        return `<div class="line"><div><b>${esc(l.link?l.nombre:((p.marca?p.marca+' ':'')+p.nombre))}</b><div class="muted">${l.link?'Por link · precio por confirmar':esc(o.presentacion)} · ${mx(pr)} c/u</div>
+          <div class="qty"><button class="alt" data-q="${i}" data-d="-1" aria-label="Menos">−</button><b>${l.qty}</b><button class="alt" data-q="${i}" data-d="1" aria-label="Más">+</button><button class="sm alt" data-rm="${i}">Quitar</button></div></div>
+          <div class="r price">${mx(pr*l.qty)}</div></div>`}).join('')}
+      <div class="muted" style="padding-top:6px">Envío ${esc(t.nombre)}: <b>${d.env?mx(d.env):'gratis'}</b>${falta?` · te faltan ${mx(falta)} para envío gratis`:''}${t.notas?`<br>${esc(t.notas)}`:''}</div>`}).join('')}
+  </div><div>
+    ${dedup.length>2?`<div class="card"><h3>Comparativa de tiendas</h3>
+      <div class="cmp">${dedup.map(s=>`<div class="${s.win?'w':''}"><div class="row"><span class="grow">${esc(s.k)}</span><b>${mx(s.c.total)}</b></div><div class="b"><i style="width:${(s.c.total/maxT*100).toFixed(1)}%"></i></div></div>`).join('')}</div>
+      ${saving>0.5?`<button id="btnOpt" style="background:var(--ok);border-color:var(--ok)">Aplicar mejor combinación y ahorrar ${mx(saving)}</button>`:'<div class="badge">Ya tienes la combinación más barata.</div>'}
+      <p class="muted">Incluye precio de tienda, envío de cada tienda y comisión. Sam's y Costco venden por paquete; se ajusta la cantidad para cubrir lo mismo.</p></div>`:''}
+    <div class="card sum" style="margin-top:12px">
+      <div><span>Productos (precio de tienda)</span><b>${mx(c.sub)}</b></div>
+      <div><span>Envío de las tiendas</span><b>${mx(c.env)}</b></div>
+      <div><span>Mi comisión (${mx(S.ajustes.comision_fija)} + ${+S.ajustes.comision_pct}%)</span><b>${mx(c.com)}</b></div>
+      <div class="tot"><span>Total</span><span>${mx(c.total)}</span></div>
+      <label for="cMet">Forma de pago</label><select id="cMet"><option value="transferencia">Transferencia</option><option value="efectivo">Efectivo</option></select>
+      <label for="cNota">Nota (opcional)</label><textarea id="cNota" rows="2" maxlength="500" placeholder="Ej. si no hay, cambiar por otra marca"></textarea>
+      <button id="btnPedir" style="margin-top:10px">${S.user?'Hacer pedido':'Entra para pedir'}</button>
+      ${S.cart.some(l=>l.link)?'<p class="muted">Tu pedido tiene productos por link: confirmaré su precio antes de que pagues.</p>':''}
+    </div></div></div>`;
+}
+document.addEventListener('click',async e=>{
+  const q=e.target.closest('[data-q]'),rm=e.target.closest('[data-rm]');
+  if(q){const l=S.cart[+q.dataset.q];l.qty=Math.max(1,Math.min(99,l.qty+ +q.dataset.d));saveCart();renderCart()}
+  if(rm){S.cart.splice(+rm.dataset.rm,1);saveCart();renderCart()}
+  if(e.target.id==='btnOpt'){const w=estrategias().find(s=>s.win);S.cart=[...S.cart.filter(l=>l.link),...w.cart.map(x=>({oid:x.oid,qty:x.qty}))];
+    const m=new Map();S.cart=S.cart.filter(l=>{if(l.link)return true;if(m.has(l.oid)){m.get(l.oid).qty+=l.qty;return false}m.set(l.oid,l);return true});saveCart();renderCart();toast('Carrito optimizado')}
+  if(e.target.id==='btnPedir'){
+    if(!S.user)return openAuth();
+    if(!S.perfil?.depto||!S.perfil?.telefono){toast('Completa tus datos de entrega');location.hash='perfil';return}
+    e.target.disabled=true;
+    const items=S.cart.map(l=>l.link?{tienda_id:l.tienda_id,nombre:l.nombre,url:l.url,precio:l.precio,cantidad:l.qty}:{precio_id:l.oid,cantidad:l.qty});
+    const {data,error}=await sb.rpc('crear_pedido',{p_items:items,p_nota:$('#cNota').value||null,p_metodo:$('#cMet').value});
+    e.target.disabled=false;
+    if(error)return toast('No se pudo crear: '+error.message);
+    S.cart=[];saveCart();toast('Pedido #'+data+' creado');location.hash='pedidos';
+  }
+});
+
+/* ---------- mis pedidos ---------- */
+const itemsTable=(its,adm)=>`<div class="scroll"><table><tr><th>Producto</th><th>Tienda</th><th class="r">Cant.</th><th class="r">Precio</th>${adm?'<th></th>':''}</tr>${its.map(i=>`<tr>
+  <td>${safeUrl(i.url)?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.nombre)}</a>`:esc(i.nombre)}<div class="muted">${esc(i.presentacion||'')}${i.de_link?(i.validado?' · link validado':' · <b>precio por validar</b>'):''}</div></td>
+  <td>${esc(T(i.tienda_id).nombre)}</td><td class="r">${i.cantidad}</td><td class="r">${mx(i.precio_unit)}</td>
+  ${adm?`<td>${i.de_link&&!i.validado?`<div class="row" style="flex-wrap:nowrap"><input type="number" step="0.01" min="0" value="${+i.precio_unit}" id="vp${i.id}" style="width:96px"><button class="sm" data-val="${i.id}">Validar</button></div>`:''}</td>`:''}</tr>`).join('')}</table></div>`;
+const totals=p=>`<div class="muted">Productos ${mx(p.subtotal)} · Envío ${mx(p.envio)} · Comisión ${mx(p.comision)}</div><div class="price">Total ${mx(p.total)}</div>`;
+async function renderPedidos(){
+  const el=$('#pedBody');if(!S.user){el.innerHTML='<div class="empty">Entra para ver tus pedidos.</div>';return}
+  const {data}=await sb.from('pedidos').select('*,pedido_items(*)').eq('cliente_id',S.user.id).order('creado_en',{ascending:false});
+  el.innerHTML=(data||[]).map(p=>`<div class="ped"><div class="row"><h3 class="grow">Pedido #${p.id}</h3><span class="est ${esc(p.estado)}">${esc(EST[p.estado])}</span></div>
+    <div class="muted">${new Date(p.creado_en).toLocaleString('es-MX')} · Pago: ${esc(p.metodo_pago)}</div>
+    ${itemsTable(p.pedido_items)}${totals(p)}
+    ${p.estado==='pendiente_pago'?`<div class="card" style="margin-top:8px"><b>Cómo pagar</b><div style="white-space:pre-wrap">${esc(S.ajustes.instrucciones_pago||'')}</div><div class="muted">Usa como referencia: Pedido ${p.id}</div></div>`:''}
+    ${p.estado==='por_validar'?'<p class="muted">Estoy revisando los precios de tus productos por link. Te aviso para que pagues.</p>':''}
+    ${p.nota_admin?`<p><b>Nota:</b> ${esc(p.nota_admin)}</p>`:''}
+    ${['por_validar','pendiente_pago'].includes(p.estado)?`<button class="sm alt" data-cancel="${p.id}">Cancelar pedido</button>`:''}
+  </div>`).join('')||'<div class="empty">Aún no tienes pedidos.</div>';
+  if(S.ajustes.whatsapp)el.insertAdjacentHTML('beforeend',`<p class="muted">¿Dudas? WhatsApp: <a href="https://wa.me/${esc(String(S.ajustes.whatsapp).replace(/\D/g,''))}" target="_blank" rel="noopener">${esc(S.ajustes.whatsapp)}</a></p>`);
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-cancel]');if(!b)return;
+  const {error}=await sb.rpc('cancelar_pedido',{p_id:+b.dataset.cancel});toast(error?error.message:'Pedido cancelado');renderPedidos()});
+
+/* ---------- perfil ---------- */
+function fillPerfil(){const p=S.perfil||{};$('#pNombre').value=p.nombre||'';$('#pEdif').value=p.edificio||'';$('#pDepto').value=p.depto||'';$('#pTel').value=p.telefono||''}
+$('#fPerfil').addEventListener('submit',async e=>{e.preventDefault();if(!S.user)return openAuth();
+  const v={nombre:$('#pNombre').value.trim(),edificio:$('#pEdif').value.trim(),depto:$('#pDepto').value.trim(),telefono:$('#pTel').value.trim()};
+  const {error}=await sb.from('perfiles').update(v).eq('id',S.user.id);
+  if(!error)Object.assign(S.perfil,v);$('#pMsg').textContent=error?error.message:'Guardado';});
+
+/* ---------- auth ---------- */
+let reg=false;
+function openAuth(){$('#aMsg').textContent='';$('#dAuth').showModal()}
+function setReg(v){reg=v;$('#aReg').classList.toggle('hide',!v);$('#aTit').textContent=v?'Crear cuenta':'Entrar';$('#aGo').textContent=v?'Crear cuenta':'Entrar';$('#aSwitch').textContent=v?'Ya tengo cuenta':'Crear cuenta';
+  ['#aNombre','#aEdif','#aDepto','#aTel'].forEach(s=>$(s).required=v);$('#aPass').autocomplete=v?'new-password':'current-password'}
+$('#btnLogin').onclick=openAuth;$('#aClose').onclick=()=>$('#dAuth').close();$('#aSwitch').onclick=()=>setReg(!reg);
+$('#btnSalir').onclick=async()=>{await sb.auth.signOut()};
+$('#fAuth').addEventListener('submit',async e=>{e.preventDefault();const email=$('#aEmail').value.trim(),password=$('#aPass').value;$('#aMsg').textContent='Un momento...';
+  if(reg){const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,data:{nombre:$('#aNombre').value.trim(),edificio:$('#aEdif').value.trim(),depto:$('#aDepto').value.trim(),telefono:$('#aTel').value.trim()}}});
+    if(error)return $('#aMsg').textContent=error.message;
+    if(!data.session){$('#aMsg').textContent='Te enviamos un correo para confirmar tu cuenta. Confírmalo y luego entra aquí con tu correo y contraseña.';setReg(false);return}
+  }else{const {error}=await sb.auth.signInWithPassword({email,password});if(error)return $('#aMsg').textContent=error.message==='Invalid login credentials'?'Correo o contraseña incorrectos.':error.message==='Email not confirmed'?'Primero confirma tu correo (revisa tu bandeja).':error.message}
+  $('#dAuth').close();});
+sb.auth.onAuthStateChange((_ev,session)=>{setTimeout(()=>onSession(session),0)});
+async function onSession(session){
+  S.user=session?.user||null;S.perfil=null;
+  if(S.user){const {data}=await sb.from('perfiles').select('*').eq('id',S.user.id).single();S.perfil=data}
+  $('#who').textContent=S.user?(S.perfil?.nombre||S.user.email)+(S.perfil?.depto?' · Depto '+S.perfil.depto:''):'';
+  $('#btnLogin').classList.toggle('hide',!!S.user);$('#btnSalir').classList.toggle('hide',!S.user);
+  $('#navAdmin').classList.toggle('hide',!S.perfil?.es_admin);
+  fillPerfil();route();
+}
+
+/* ---------- admin ---------- */
+let admTab='apedidos',admFiltro='activos';
+$('#admTabs').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;admTab=b.dataset.a;
+  document.querySelectorAll('#admTabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['apedidos','alista','aprod','atiendas','aajustes'].forEach(id=>$('#'+id).classList.toggle('hide',id!==admTab));renderAdmin()});
+async function renderAdmin(){
+  if(!S.perfil?.es_admin){location.hash='catalogo';return}
+  if(admTab==='apedidos')return admPedidos();if(admTab==='alista')return admLista();if(admTab==='aprod')return admProd();if(admTab==='atiendas')return admTiendas();admAjustes();
+}
+async function admPedidos(){
+  let q=sb.from('pedidos').select('*,pedido_items(*),perfiles(nombre,edificio,depto,telefono)').order('creado_en',{ascending:false}).limit(200);
+  if(admFiltro==='activos')q=q.not('estado','in','(entregado,cancelado)');
+  const {data,error}=await q;const el=$('#apedidos');
+  if(error){el.innerHTML=`<div class="empty">${esc(error.message)}</div>`;return}
+  const sum=(data||[]).filter(p=>p.estado!=='cancelado').reduce((a,p)=>a+ +p.comision,0);
+  el.innerHTML=`<div class="row" style="margin-bottom:10px"><select id="admF" style="max-width:220px"><option value="activos">Pedidos activos</option><option value="todos">Todos</option></select><span class="muted">Comisiones en esta vista: <b>${mx(sum)}</b></span></div>`+
+  ((data||[]).map(p=>{const c=p.perfiles||{};return `<div class="ped"><div class="row"><h3 class="grow">#${p.id} · ${esc(c.nombre||'')} · Edif. ${esc(c.edificio||'')} Depto ${esc(c.depto||'')}</h3><span class="est ${esc(p.estado)}">${esc(EST[p.estado])}</span></div>
+    <div class="muted">${new Date(p.creado_en).toLocaleString('es-MX')} · Tel. ${c.telefono?`<a href="https://wa.me/${esc(String(c.telefono).replace(/\D/g,''))}" target="_blank" rel="noopener">${esc(c.telefono)}</a>`:'—'} · Pago: ${esc(p.metodo_pago)}</div>
+    ${p.nota?`<p><b>Nota del vecino:</b> ${esc(p.nota)}</p>`:''}
+    ${itemsTable(p.pedido_items,true)}${totals(p)}
+    <div class="row" style="margin-top:8px"><select data-est="${p.id}" style="max-width:260px">${Object.entries(EST).map(([k,v])=>`<option value="${k}" ${k===p.estado?'selected':''}>${v}</option>`).join('')}</select>
+    <input placeholder="Nota para el vecino" value="${esc(p.nota_admin||'')}" data-nadm="${p.id}" class="grow" style="flex:1 1 200px"></div></div>`}).join('')||'<div class="empty">Sin pedidos.</div>');
+  $('#admF').value=admFiltro;$('#admF').onchange=e=>{admFiltro=e.target.value;admPedidos()};
+}
+document.addEventListener('change',async e=>{
+  const s=e.target.closest('[data-est]'),n=e.target.closest('[data-nadm]');
+  if(s){const {error}=await sb.from('pedidos').update({estado:s.value,actualizado_en:new Date().toISOString()}).eq('id',+s.dataset.est);toast(error?error.message:'Estado actualizado');admPedidos()}
+  if(n){const {error}=await sb.from('pedidos').update({nota_admin:n.value}).eq('id',+n.dataset.nadm);toast(error?error.message:'Nota guardada')}
+});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-val]');if(!b)return;
+  const id=+b.dataset.val;const {error}=await sb.rpc('validar_item',{p_item:id,p_precio:+$('#vp'+id).value});toast(error?error.message:'Precio validado; total recalculado');admPedidos()});
+async function admLista(){
+  const {data}=await sb.from('pedidos').select('id,estado,pedido_items(*),perfiles(depto)').eq('estado','pagado');
+  const by={};for(const p of data||[])for(const i of p.pedido_items){const k=i.tienda_id+'|'+(i.url||i.nombre)+'|'+i.presentacion;(by[i.tienda_id]??={});(by[i.tienda_id][k]??={...i,cantidad:0,deptos:[]});by[i.tienda_id][k].cantidad+=i.cantidad;by[i.tienda_id][k].deptos.push(p.perfiles?.depto||'?')}
+  $('#alista').innerHTML=`<p class="muted">Todo lo de pedidos <b>pagados</b>, agrupado por tienda para que hagas una sola compra en cada una. Cuando la hagas, cambia esos pedidos a «Pedido a la tienda».</p>`+
+   (Object.entries(by).map(([tid,its])=>{const arr=Object.values(its);const sub=arr.reduce((a,i)=>a+i.precio_unit*i.cantidad,0);const pz=arr.reduce((a,i)=>a+i.cantidad,0);
+     return `<div class="ped"><div class="store-h"><span class="dot" style="background:${esc(T(tid).color)}"></span>${esc(T(tid).nombre)} · ${mx(sub)} · envío ${mx(envio(tid,sub,pz))}</div>
+     <div class="scroll"><table><tr><th>Producto</th><th class="r">Cant.</th><th>Para deptos</th></tr>${arr.map(i=>`<tr><td>${safeUrl(i.url)?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.nombre)}</a>`:esc(i.nombre)}<div class="muted">${esc(i.presentacion||'')}</div></td><td class="r">${i.cantidad}</td><td>${esc(i.deptos.join(', '))}</td></tr>`).join('')}</table></div></div>`}).join('')||'<div class="empty">No hay pedidos pagados pendientes de comprar.</div>');
+}
+function admProd(){
+  $('#aprod').innerHTML=`<div class="row" style="margin-bottom:10px"><button id="prNew">Agregar producto</button><span class="muted">Copia precio y link desde la página de cada tienda. La fecha de actualización se guarda sola.</span></div>
+  <div class="scroll"><table><tr><th>Producto</th>${S.tiendas.map(t=>`<th class="r">${esc(t.nombre)}</th>`).join('')}<th></th></tr>
+  ${S.productos.map(p=>`<tr><td><b>${esc(p.nombre)}</b> <span class="muted">${esc(p.marca||'')} · ${esc(p.categoria)}${p.activo?'':' · oculto'}</span></td>
+   ${S.tiendas.map(t=>{const o=S.precios.find(o=>o.producto_id===p.id&&o.tienda_id===t.id);return `<td class="r">${o?mx(o.precio)+'<div class="muted">'+new Date(o.actualizado_en).toLocaleDateString('es-MX')+'</div>':'—'}</td>`}).join('')}
+   <td><button class="sm alt" data-edit="${p.id}">Editar</button></td></tr>`).join('')}</table></div>`;
+  $('#prNew').onclick=()=>openProd(null);
+}
+let editP=null;
+function openProd(id){editP=id?P(id):null;const p=editP||{};
+  $('#prTit').textContent=id?'Editar producto':'Nuevo producto';$('#prNombre').value=p.nombre||'';$('#prMarca').value=p.marca||'';$('#prCat').value=p.categoria||'Despensa';$('#prUnidad').value=p.unidad_base||'pieza';$('#prImg').value=p.imagen_url||'';$('#prActivo').checked=p.activo!==false;
+  $('#prDel').classList.toggle('hide',!id);
+  $('#prOffers').innerHTML=S.tiendas.map(t=>{const o=id?S.precios.find(o=>o.producto_id===id&&o.tienda_id===t.id)||{}:{};return `<div class="ofrow" data-t="${esc(t.id)}" data-oid="${o.id||''}">
+    <b>${esc(t.nombre)}</b><input placeholder="Presentación (ej. 12 x 1 L)" value="${esc(o.presentacion||'')}" class="fP" aria-label="Presentación ${esc(t.nombre)}">
+    <input type="number" step="0.001" min="0.001" placeholder="Unid." value="${o.unidades??1}" class="fU" aria-label="Unidades ${esc(t.nombre)}">
+    <input type="number" step="0.01" min="0" placeholder="Precio" value="${o.precio??''}" class="fPr" aria-label="Precio ${esc(t.nombre)}">
+    <input type="url" placeholder="Link del producto" value="${esc(o.url||'')}" class="fL" aria-label="Link ${esc(t.nombre)}">
+    <label style="margin:0"><input type="checkbox" class="fD" ${o.disponible===false?'':'checked'} style="width:auto;min-height:0"> Hay</label></div>`}).join('');
+  $('#dProd').showModal();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)openProd(+b.dataset.edit)});
+$('#prClose').onclick=()=>$('#dProd').close();
+$('#prDel').onclick=async()=>{if($('#prDel').dataset.sure!=='1'){$('#prDel').dataset.sure='1';$('#prDel').textContent='Toca otra vez para eliminar';return}
+  $('#prDel').dataset.sure='';$('#prDel').textContent='Eliminar';const {error}=await sb.from('productos').delete().eq('id',editP.id);toast(error?error.message:'Eliminado');$('#dProd').close();await loadCatalog();admProd()};
+$('#fProd').addEventListener('submit',async e=>{e.preventDefault();
+  const v={nombre:$('#prNombre').value.trim(),marca:$('#prMarca').value.trim()||null,categoria:$('#prCat').value.trim(),unidad_base:$('#prUnidad').value.trim(),imagen_url:$('#prImg').value.trim()||null,activo:$('#prActivo').checked};
+  let pid=editP?.id,r;
+  if(pid)r=await sb.from('productos').update(v).eq('id',pid);else{r=await sb.from('productos').insert(v).select('id').single();pid=r.data?.id}
+  if(r.error)return toast(r.error.message);
+  for(const row of document.querySelectorAll('#prOffers .ofrow')){
+    const oid=row.dataset.oid,pr=row.querySelector('.fPr').value;
+    const ov={producto_id:pid,tienda_id:row.dataset.t,presentacion:row.querySelector('.fP').value.trim()||'Pieza',unidades:+row.querySelector('.fU').value||1,precio:+pr,url:row.querySelector('.fL').value.trim()||null,disponible:row.querySelector('.fD').checked,actualizado_en:new Date().toISOString()};
+    let x=null;
+    if(pr===''){if(oid)x=await sb.from('precios').delete().eq('id',+oid)}
+    else if(oid)x=await sb.from('precios').update(ov).eq('id',+oid);else x=await sb.from('precios').insert(ov);
+    if(x?.error)return toast(x.error.message);
+  }
+  $('#dProd').close();toast('Producto guardado');await loadCatalog();admProd();});
+function admTiendas(){
+  $('#atiendas').innerHTML=S.tiendas.map(t=>`<form class="ped" data-tf="${esc(t.id)}"><div class="store-h"><span class="dot" style="background:${esc(t.color)}"></span>${esc(t.nombre)}</div>
+   <div class="row"><div class="grow"><label>Costo de envío ($)</label><input name="envio_costo" type="number" step="0.01" min="0" value="${+t.envio_costo}"></div>
+   <div class="grow"><label>Envío gratis desde ($, vacío = nunca)</label><input name="envio_gratis_desde" type="number" step="0.01" min="0" value="${t.envio_gratis_desde??''}"></div></div>
+   <label><input type="checkbox" name="envio_por_articulo" ${t.envio_por_articulo?'checked':''} style="width:auto;min-height:0"> El envío se cobra por artículo</label>
+   <label><input type="checkbox" name="activa" ${t.activa?'checked':''} style="width:auto;min-height:0"> Tienda activa</label>
+   <label>Nota que ven los vecinos</label><textarea name="notas" rows="2">${esc(t.notas||'')}</textarea>
+   <button class="sm" style="margin-top:8px">Guardar ${esc(t.nombre)}</button></form>`).join('');
+}
+document.addEventListener('submit',async e=>{const f=e.target.closest('[data-tf]');if(!f)return;e.preventDefault();
+  const g=n=>f.elements[n];const v={envio_costo:+g('envio_costo').value||0,envio_gratis_desde:g('envio_gratis_desde').value===''?null:+g('envio_gratis_desde').value,envio_por_articulo:g('envio_por_articulo').checked,activa:g('activa').checked,notas:g('notas').value};
+  const {error}=await sb.from('tiendas').update(v).eq('id',f.dataset.tf);toast(error?error.message:'Guardado');await loadCatalog()});
+function admAjustes(){const a=S.ajustes;
+  $('#aajustes').innerHTML=`<form id="fAj" class="card" style="max-width:620px">
+   <label for="ajN">Nombre de la tienda</label><input id="ajN" value="${esc(a.nombre_tienda)}">
+   <div class="row"><div class="grow"><label for="ajF">Comisión fija por pedido ($)</label><input id="ajF" type="number" step="0.01" min="0" value="${+a.comision_fija}"></div>
+   <div class="grow"><label for="ajP">Comisión sobre productos (%)</label><input id="ajP" type="number" step="0.1" min="0" max="100" value="${+a.comision_pct}"></div></div>
+   <p class="muted">Ejemplo con $1,000 de productos: comisión ${mx(+a.comision_fija+10*+a.comision_pct)}.</p>
+   <label for="ajI">Instrucciones de pago (banco, CLABE, a nombre de…)</label><textarea id="ajI" rows="4">${esc(a.instrucciones_pago||'')}</textarea>
+   <label for="ajW">Tu WhatsApp</label><input id="ajW" value="${esc(a.whatsapp||'')}">
+   <label for="ajD">Horario de entregas</label><input id="ajD" value="${esc(a.dias_entrega||'')}">
+   <button style="margin-top:10px">Guardar</button></form>`;
+  $('#fAj').addEventListener('submit',async e=>{e.preventDefault();
+    const v={nombre_tienda:$('#ajN').value,comision_fija:+$('#ajF').value||0,comision_pct:+$('#ajP').value||0,instrucciones_pago:$('#ajI').value,whatsapp:$('#ajW').value,dias_entrega:$('#ajD').value};
+    const {error}=await sb.from('ajustes').update(v).eq('id',1);toast(error?error.message:'Guardado');await loadCatalog();admAjustes()});
+}
+
+/* ---------- rutas ---------- */
+const VIEWS=['catalogo','link','carrito','pedidos','perfil','admin'];
+function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='catalogo';
+  VIEWS.forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  $('#hero').classList.toggle('hide',v!=='catalogo');
+  if(v==='carrito')renderCart();if(v==='pedidos')renderPedidos();if(v==='admin')renderAdmin();
+  if(v==='perfil'&&!S.user)openAuth();}
+addEventListener('hashchange',route);
+saveCart();loadCatalog().then(route);
+}
+</script>
+</body>
+</html>
